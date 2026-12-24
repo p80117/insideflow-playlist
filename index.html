@@ -165,9 +165,9 @@ function drawApp() {
   }
 }
 // keep the screen on while a song is playing
-let lock = null, asking = false;
+let lock = null, asking = false, starting = false; // starting: loading, or an ad before the song
 async function awake() {
-  const want = playing && document.visibilityState === 'visible';
+  const want = (playing || starting) && document.visibilityState === 'visible';
   if (!want) { const l = lock; lock = null; if (l) l.release().catch(() => {}); return; }
   if (lock || asking || !navigator.wakeLock) return;
   asking = true;
@@ -176,7 +176,7 @@ async function awake() {
     lock = l; l.addEventListener('release', () => { if (lock === l) lock = null; });
   } catch {} // refused, for example in battery saver
   asking = false;
-  if (lock && !(playing && document.visibilityState === 'visible')) awake();
+  if (lock && !((playing || starting) && document.visibilityState === 'visible')) awake();
 }
 document.addEventListener('visibilitychange', awake);
 
@@ -234,7 +234,7 @@ function play(s) {
   cur = s; tryNo = 0; $('cover').hidden = true;
   room(s); $('nowName').textContent = s.name; $('nowSub').textContent = s.artist;
   document.title = `${s.name}｜Inside Flow 課堂歌單`;
-  player.loadVideoById(s.yt[0]); mark();
+  player.loadVideoById(s.yt[0]); starting = true; mark(); awake();
 }
 function step(dir) {
   if (!queue.length) makeQueue(cur);
@@ -245,7 +245,7 @@ function step(dir) {
     i = (i + dir + queue.length) % queue.length;
     if (!bad.has(queue[i].id)) return play(queue[i]);
   }
-  playing = false; $('nowSub').textContent = '這份清單的影片目前都放不出來'; mark(); awake();
+  playing = starting = false; $('nowSub').textContent = '這份清單的影片目前都放不出來'; mark(); awake();
 }
 function start() { makeQueue(); if (queue.length) play(queue[0]); }
 
@@ -266,7 +266,9 @@ window.onYouTubeIframeAPIReady = () => {
       onReady: () => { ready = true; $('cover').disabled = false; mark(); },
       onStateChange: e => {
         if (e.data === YT.PlayerState.ENDED) { one ? (player.seekTo(0), player.playVideo()) : step(1); return; }
-        playing = e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.BUFFERING; mark(); awake();
+        playing = e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.BUFFERING;
+        if (e.data === YT.PlayerState.PAUSED) starting = false;
+        mark(); awake();
       },
       onError: () => {
         if (!cur) return;
