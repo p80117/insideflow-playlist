@@ -53,6 +53,8 @@ li.bad .song{opacity:.55}
 .fav{flex:none;width:52px;border:0;background:none;font-size:22px;color:var(--mut)}
 .fav[aria-pressed=true]{color:var(--heart)}
 .empty{padding:24px 4px;color:var(--mut)}
+.app{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px;font-size:14px;color:var(--mut)}
+.app a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);text-decoration:none}
 .tip{color:var(--mut);font-size:14px;margin:16px 0 0}
 @media(min-width:900px){
  header{padding:32px 24px 18px} h1{font-size:32px}
@@ -89,9 +91,11 @@ li.bad .song{opacity:.55}
    <button id="tabFav" aria-pressed="false"></button>
   </div>
   <input id="q" type="search" placeholder="搜尋歌名或歌手" aria-label="搜尋歌名或歌手">
+  <div class="app" id="app"></div>
   <ol id="list"></ol>
   <p class="empty" id="empty" hidden></p>
-  <p class="tip">按 ♡ 把歌加進「我挑的」，再切過去就只播那些歌。挑選結果存在你自己的瀏覽器裡。手機鎖定螢幕或切到別的 App 時，YouTube 可能會暫停播放。</p>
+  <p class="tip">按 ♡ 把歌加進「我挑的」，再切過去就只播那些歌。挑選結果存在你自己的瀏覽器裡。</p>
+  <p class="tip">播放時螢幕會保持亮著，不會自動鎖定。自己鎖定螢幕或切到別的 App，播放可能會停；有 YouTube Premium 的人可以改用「在 YouTube 開啟」，在背景繼續聽。</p>
  </main>
 </div>
 </div>
@@ -114,7 +118,39 @@ function makeQueue(first) {
   queue = q;
 }
 
+// YouTube takes at most 50 videos per link
+function drawApp() {
+  const q = source(), box = $('app'); box.replaceChildren(); box.hidden = !q.length;
+  if (!q.length) return;
+  box.append('在 YouTube 開啟');
+  for (let i = 0; i < q.length; i += 50) {
+    const part = q.slice(i, i + 50), a = document.createElement('a');
+    a.href = 'https://www.youtube.com/watch_videos?video_ids=' + part.map(s => s.id).join(',');
+    a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = q.length > 50 ? `第 ${i + 1}–${i + part.length} 首` : `${q.length} 首`;
+    a.setAttribute('aria-label', '在 YouTube 開啟' + a.textContent);
+    a.onclick = () => { if (playing) player.pauseVideo(); };
+    box.append(a);
+  }
+}
+// keep the screen on while a song is playing
+let lock = null, asking = false;
+async function awake() {
+  const want = playing && document.visibilityState === 'visible';
+  if (!want) { const l = lock; lock = null; if (l) l.release().catch(() => {}); return; }
+  if (lock || asking || !navigator.wakeLock) return;
+  asking = true;
+  try {
+    const l = await navigator.wakeLock.request('screen');
+    lock = l; l.addEventListener('release', () => { if (lock === l) lock = null; });
+  } catch {} // refused, for example in battery saver
+  asking = false;
+  if (lock && !(playing && document.visibilityState === 'visible')) awake();
+}
+document.addEventListener('visibilitychange', awake);
+
 function draw() {
+  drawApp();
   $('tabAll').textContent = `全部 ${songs.length} 首`;
   $('tabFav').textContent = `我挑的 ${songs.filter(s => picks.has(s.id)).length} 首`;
   $('tabAll').setAttribute('aria-pressed', tab === 'all');
@@ -173,7 +209,7 @@ function step(dir) {
     i = (i + dir + queue.length) % queue.length;
     if (!bad.has(queue[i].id)) return play(queue[i]);
   }
-  playing = false; $('nowSub').textContent = '這份清單的影片目前都放不出來'; mark();
+  playing = false; $('nowSub').textContent = '這份清單的影片目前都放不出來'; mark(); awake();
 }
 function start() { makeQueue(); if (queue.length) play(queue[0]); }
 
@@ -194,7 +230,7 @@ window.onYouTubeIframeAPIReady = () => {
       onReady: () => { ready = true; $('cover').disabled = false; mark(); },
       onStateChange: e => {
         if (e.data === YT.PlayerState.ENDED) { one ? (player.seekTo(0), player.playVideo()) : step(1); return; }
-        playing = e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.BUFFERING; mark();
+        playing = e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.BUFFERING; mark(); awake();
       },
       onError: () => {
         if (!cur) return;
