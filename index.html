@@ -10,82 +10,105 @@
 <meta property="og:description" content="上課用過的歌，全部連續播放，或挑自己喜歡的聽。">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%232f5d62'/><path d='M12 9l12 7-12 7z' fill='white'/></svg>">
 <style>
-:root{--bg:#f3f6f5;--card:#fff;--ink:#1d2b2c;--mut:#566667;--line:#dbe4e2;--ac:#2f5d62;--on:#fff;--soft:#e2eeeb;--heart:#c2413b;color-scheme:light dark}
-@media(prefers-color-scheme:dark){:root{--bg:#121819;--card:#1b2425;--ink:#e8eeed;--mut:#a3b2b1;--line:#2f3d3e;--ac:#8cc5bd;--on:#122021;--soft:#253535;--heart:#ff8a80}}
+:root{--ink:#fff;--mut:#d6d6e0;--glass:rgba(255,255,255,.11);--glass2:rgba(255,255,255,.17);--edge:rgba(255,255,255,.26);--heart:#ff9c93;color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+html{background:#14161f}
+body{margin:0;color:var(--ink);font:16px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation}
-:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
-.wrap{max-width:1120px;margin:auto}
-header{padding:20px 16px 12px}
-h1{font-size:24px;line-height:1.25;margin:0;text-wrap:balance}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.room{position:fixed;inset:0;z-index:-1;overflow:hidden;background:#14161f}
+.room img{position:absolute;left:-15%;top:-15%;width:130%;height:130%;object-fit:cover;filter:blur(56px) saturate(1.7) brightness(.52);opacity:0;transition:opacity 1.2s}
+.room img.show{opacity:1}
+.room::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(12,14,22,.1),rgba(12,14,22,.5))}
+.glass{background:var(--glass);border:1px solid var(--edge);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 16px 40px rgba(0,0,0,.28);-webkit-backdrop-filter:blur(26px) saturate(1.4);backdrop-filter:blur(26px) saturate(1.4)}
+.wrap{max-width:1160px;margin:auto;padding:0 12px}
+header{padding:20px 6px 14px}
+h1{font-size:25px;line-height:1.25;margin:0;text-wrap:balance}
 header p{margin:4px 0 0;color:var(--mut);font-size:15px}
-.stage{position:sticky;top:0;z-index:2;background:var(--bg);padding-bottom:10px;border-bottom:1px solid var(--line)}
-.video{position:relative;aspect-ratio:16/9;background:#0c1112;max-height:46vh;width:100%}
+.stage{position:sticky;top:8px;z-index:2;border-radius:24px;padding:10px}
+.video{position:relative;aspect-ratio:16/9;max-height:42vh;width:100%;background:#000;border-radius:16px;overflow:hidden}
 .video iframe,.video #player{position:absolute;inset:0;width:100%;height:100%;border:0}
-.cover{position:absolute;inset:0;width:100%;border:0;background:var(--ac);color:var(--on);font-size:20px;font-weight:700}
-.cover:disabled{cursor:default;opacity:.85}
-.now{padding:10px 16px 0;min-height:56px}
+.cover{position:absolute;inset:0;width:100%;border:0;background:#222 center/cover;display:grid;place-items:center;font-size:18px;font-weight:700}
+.cover span{padding:14px 26px;border-radius:99px;background:rgba(18,20,30,.5);border:1px solid var(--edge);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.cover:disabled{cursor:default}
+.now{padding:10px 6px 0}
 .now b,.now span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.now span{color:var(--mut);font-size:14px}
-.ctl{display:flex;gap:8px;padding:8px 16px 0}
-.ctl button{flex:1;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:15px;padding:0 4px;white-space:nowrap}
-.ctl .main{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:700}
-[aria-pressed=true].tog{background:var(--soft);border-color:var(--ac);font-weight:700}
-.list{padding:14px 16px 40px}
-.tabs{display:flex;gap:8px}
-.tabs button{flex:1;min-height:44px;border:1px solid var(--line);border-radius:10px;background:none}
-.tabs [aria-pressed=true]{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:700}
-input{width:100%;min-height:44px;margin:10px 0;padding:0 14px;background:var(--card);border:1px solid var(--line);border-radius:10px}
-ol{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-li{display:flex;align-items:stretch;border-top:1px solid var(--line)}
-li:first-child{border-top:0}
-li.on{background:var(--soft)}
-.song{flex:1;min-width:0;display:flex;gap:12px;align-items:center;text-align:left;border:0;background:none;padding:10px 4px 10px 14px}
-.song:focus-visible,.fav:focus-visible{outline-offset:-3px}
-.song div{min-width:0;overflow-wrap:anywhere}
-.song time{flex:none;width:78px;color:var(--mut);font-size:13px;font-variant-numeric:tabular-nums}
-.song b,.song span{display:block}
-.song span{font-size:14px;color:var(--mut)}
-li.bad .song{opacity:.55}
-.fav{flex:none;width:52px;border:0;background:none;font-size:22px;color:var(--mut)}
+.now b{font-size:19px;line-height:1.3}.now span{color:var(--mut);font-size:14px}
+.ctl{display:flex;justify-content:space-between;align-items:center;max-width:380px;margin:6px auto 2px}
+.ctl button{width:48px;height:48px;border-radius:50%;border:1px solid transparent;background:none;display:grid;place-items:center;transition:background .2s}
+.ctl button:hover{background:var(--glass)}
+.ctl svg{width:24px;height:24px;fill:currentColor}
+.ctl .main{width:58px;height:58px;background:rgba(255,255,255,.92);color:#171923}
+.ctl .main:hover{background:#fff}
+.ctl .main svg{width:28px;height:28px}
+.main .ps,.main.on .pl{display:none}.main.on .ps{display:block}
+.ctl .tog[aria-pressed=true]{background:var(--glass2);border-color:var(--edge)}
+.ctl .tog[aria-pressed=false]{color:var(--mut)}
+.list{margin:14px 0 32px;border-radius:24px;padding:12px}
+.tabs{display:flex;gap:4px;padding:4px;border-radius:16px;background:rgba(0,0,0,.2)}
+.tabs button{flex:1;min-height:44px;border:1px solid transparent;border-radius:12px;background:none;color:var(--mut)}
+.tabs [aria-pressed=true]{background:var(--glass2);border-color:var(--edge);color:#fff;font-weight:700}
+input{width:100%;min-height:46px;margin:10px 0;padding:0 16px;background:rgba(0,0,0,.2);border:1px solid var(--edge);border-radius:14px}
+input::placeholder{color:var(--mut);opacity:1}
+.app{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 4px 8px;font-size:14px;color:var(--mut)}
+.app a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--edge);border-radius:99px;background:var(--glass);color:#fff;text-decoration:none}
+.app a:hover{background:var(--glass2)}
+ol{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;border-radius:16px;border:1px solid transparent;transition:background .2s}
+li:hover{background:rgba(255,255,255,.07)}
+li.on{background:var(--glass2);border-color:var(--edge)}
+.song{flex:1;min-width:0;display:flex;gap:12px;align-items:center;text-align:left;border:0;background:none;padding:7px}
+.song:focus-visible,.fav:focus-visible{outline-offset:-3px;border-radius:14px}
+.art{position:relative;flex:none;width:84px;height:48px;border-radius:10px;overflow:hidden;background:rgba(0,0,0,.3)}
+.art img{display:block;width:100%;height:100%;object-fit:cover}
+.eq{position:absolute;inset:0;display:none;place-content:center;grid-auto-flow:column;gap:4px;align-items:center;background:rgba(10,12,20,.55)}
+li.on .eq{display:grid}
+.eq i{width:4px;height:20px;border-radius:2px;background:#fff;transform:scaleY(.3)}
+.playing li.on .eq i{animation:eq .9s ease-in-out infinite alternate}
+.eq i:nth-child(2){animation-delay:-.5s!important}.eq i:nth-child(3){animation-delay:-.2s!important}
+@keyframes eq{to{transform:scaleY(1)}}
+.txt{min-width:0;overflow-wrap:anywhere;line-height:1.35}
+.txt b,.txt span{display:block}
+.txt span{font-size:13.5px;color:var(--mut)}
+li.bad .song{opacity:.5}
+.fav{flex:none;width:48px;height:48px;border:0;background:none;font-size:22px;color:var(--mut)}
 .fav[aria-pressed=true]{color:var(--heart)}
-.empty{padding:24px 4px;color:var(--mut)}
-.app{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px;font-size:14px;color:var(--mut)}
-.app a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);text-decoration:none}
-.tip{color:var(--mut);font-size:14px;margin:16px 0 0}
+.empty{padding:20px 8px;color:var(--mut)}
+.tip{color:var(--mut);font-size:14px;margin:14px 6px 0}
 @media(min-width:900px){
- header{padding:32px 24px 18px} h1{font-size:32px}
- .cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;padding:0 24px;align-items:start}
- .stage{top:16px;border:0;padding:0}
- .video{border-radius:12px;overflow:hidden;max-height:none}
- .now,.ctl{padding-left:0;padding-right:0} .now b{font-size:20px}
- .list{padding:0 0 48px}
+ .wrap{padding:0 24px} header{padding:34px 6px 20px} h1{font-size:34px}
+ .cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+ .stage{top:20px;padding:14px;border-radius:28px} .video{max-height:none}
+ .now{padding-top:14px}.now b{font-size:24px}
+ .list{margin-top:0;border-radius:28px;padding:14px}
 }
 @media(max-height:480px) and (max-width:899px){.stage{position:static}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(prefers-reduced-transparency:reduce){.glass{background:#262936;-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style>
 </head>
 <body>
+<div class="room" id="room" aria-hidden="true"><img alt=""><img alt=""></div>
 <div class="wrap">
 <header>
  <h1>Inside Flow 課堂歌單</h1>
  <p id="intro">按一次播放，就會一首接一首放下去。</p>
 </header>
 <div class="cols">
- <section class="stage" aria-label="播放器">
-  <div class="video"><div id="player"></div><button class="cover" id="cover" disabled>播放器載入中…</button></div>
+ <section class="stage glass" aria-label="播放器">
+  <div class="video"><div id="player"></div><button class="cover" id="cover" disabled><span id="coverTxt">播放器載入中…</span></button></div>
   <div class="now" aria-live="polite"><b id="nowName">還沒開始播放</b><span id="nowSub">點任一首歌，或按「全部播放」</span></div>
   <div class="ctl">
-   <button id="prev">上一首</button>
-   <button id="toggle" class="main">播放</button>
-   <button id="next">下一首</button>
-   <button id="shuffle" class="tog" aria-pressed="false">隨機</button>
-   <button id="one" class="tog" aria-pressed="false">單曲循環</button>
+   <button id="shuffle" class="tog" aria-pressed="false" aria-label="隨機播放" title="隨機播放"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3l4 4-4 4V8h-2.2l-2.6 3.3-1.3-1.6L13.8 6H17zM3 6h4.8l9 10H17v-3l4 4-4 4v-3h-1.2l-9-10H3zm0 12v-2h3.800l2.300-2.800 1.300 1.600L7.800 18z"/></svg></button>
+   <button id="prev" aria-label="上一首" title="上一首"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.500v14H6zM19 5v14L9.500 12z"/></svg></button>
+   <button id="toggle" class="main" aria-label="播放" title="播放"><svg viewBox="0 0 24 24" aria-hidden="true" class="pl"><path d="M8 5l12 7-12 7z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" class="ps"><path d="M6.500 5h4v14h-4zM13.500 5h4v14h-4z"/></svg></button>
+   <button id="next" aria-label="下一首" title="下一首"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.500 5H18v14h-2.500zM5 5l9.500 7L5 19z"/></svg></button>
+   <button id="one" class="tog" aria-pressed="false" aria-label="單曲循環" title="單曲循環"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2zM11.200 9.500h1.600v5.200h-1.500v-3.600h-1.100v-1z"/></svg></button>
   </div>
  </section>
- <main class="list">
+ <main class="list glass">
   <div class="tabs">
    <button id="tabAll" aria-pressed="true"></button>
    <button id="tabFav" aria-pressed="false"></button>
@@ -95,7 +118,7 @@ li.bad .song{opacity:.55}
   <ol id="list"></ol>
   <p class="empty" id="empty" hidden></p>
   <p class="tip">按 ♡ 把歌加進「我挑的」，再切過去就只播那些歌。挑選結果存在你自己的瀏覽器裡。</p>
-  <p class="tip">播放時螢幕會保持亮著，不會自動鎖定。自己鎖定螢幕或切到別的 App，播放可能會停；有 YouTube Premium 的人可以改用「在 YouTube 開啟」，在背景繼續聽。</p>
+  <p class="tip">播放時螢幕會保持亮著（省電模式可能不允許）。自己鎖定螢幕或切到別的 App，播放可能會停；有 YouTube Premium 的人可以改用「在 YouTube 開啟」，在背景繼續聽。</p>
  </main>
 </div>
 </div>
@@ -110,6 +133,14 @@ try { picks = new Set(JSON.parse(localStorage.getItem(KEY)) || []); } catch {}
 let tab = 'all', queue = [], cur = null, tryNo = 0, shuffle = false, one = false, player = null, ready = false, playing = false;
 const bad = new Set();
 
+const thumb = (s, q) => `https://i.ytimg.com/vi/${s.id}/${q}.jpg`;
+// the page background follows the cover of the current song
+let layer = 0;
+function room(s) {
+  const url = thumb(s, 'hqdefault'), imgs = $('room').children, next = imgs[layer ^= 1];
+  next.onload = () => { if (next !== imgs[layer]) return; next.classList.add('show'); imgs[layer ^ 1].classList.remove('show'); };
+  next.src = url;
+}
 const source = () => tab === 'fav' ? songs.filter(s => picks.has(s.id)) : songs;
 function mix(a) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function makeQueue(first) {
@@ -127,7 +158,7 @@ function drawApp() {
     const part = q.slice(i, i + 50), a = document.createElement('a');
     a.href = 'https://www.youtube.com/watch_videos?video_ids=' + part.map(s => s.id).join(',');
     a.target = '_blank'; a.rel = 'noopener';
-    a.textContent = q.length > 50 ? `第 ${i + 1}–${i + part.length} 首` : `${q.length} 首`;
+    a.textContent = q.length > 50 ? `${i + 1}–${i + part.length} 首` : `${q.length} 首`;
     a.setAttribute('aria-label', '在 YouTube 開啟' + a.textContent);
     a.onclick = () => { if (playing) player.pauseVideo(); };
     box.append(a);
@@ -160,12 +191,15 @@ function draw() {
   $('list').replaceChildren(...rows.map(s => {
     const li = document.createElement('li'); li.dataset.id = s.id;
     const b = document.createElement('button'); b.className = 'song';
-    const t = document.createElement('time'); t.textContent = s.dates[0];
-    const d = document.createElement('div');
+    const t = document.createElement('div'); t.className = 'art';
+    const im = document.createElement('img'); im.src = thumb(s, 'mqdefault'); im.alt = ''; im.loading = 'lazy'; im.width = 84; im.height = 48;
+    const eq = document.createElement('div'); eq.className = 'eq'; eq.append(...[0, 1, 2].map(() => document.createElement('i')));
+    t.append(im, eq);
+    const d = document.createElement('div'); d.className = 'txt';
     const n = document.createElement('b'); n.textContent = s.name;
     const a = document.createElement('span'); a.textContent = s.artist;
-    d.append(n, a);
-    if (s.dates[1]) { const r = document.createElement('span'); r.textContent = `${s.dates[1]} 再上一次`; d.append(r); }
+    const c = document.createElement('span'); c.textContent = s.dates.map(x => x.replaceAll('-', '/')).join('、') + ' 上課';
+    d.append(n, a, c);
     b.append(t, d); b.onclick = () => { makeQueue(s); play(s); };
     const f = document.createElement('button'); f.className = 'fav';
     const has = picks.has(s.id);
@@ -190,13 +224,15 @@ function mark() {
     li.classList.toggle('on', !!on); li.classList.toggle('bad', bad.has(li.dataset.id));
     on ? li.firstChild.setAttribute('aria-current', 'true') : li.firstChild.removeAttribute('aria-current');
   });
-  $('toggle').textContent = playing ? '暫停' : '播放';
-  if (!cur) $('cover').textContent = !ready ? '播放器載入中…' : tab === 'fav' ? '▶ 播放我挑的' : '▶ 全部播放';
+  const word = playing ? '暫停' : '播放';
+  $('toggle').classList.toggle('on', playing); $('toggle').title = word; $('toggle').setAttribute('aria-label', word);
+  document.body.classList.toggle('playing', playing);
+  if (!cur) $('coverTxt').textContent = !ready ? '播放器載入中…' : tab === 'fav' ? '▶ 播放我挑的' : '▶ 全部播放';
 }
 function play(s) {
   if (!ready || !s) return;
   cur = s; tryNo = 0; $('cover').hidden = true;
-  $('nowName').textContent = s.name; $('nowSub').textContent = s.artist;
+  room(s); $('nowName').textContent = s.name; $('nowSub').textContent = s.artist;
   document.title = `${s.name}｜Inside Flow 課堂歌單`;
   player.loadVideoById(s.yt[0]); mark();
 }
@@ -243,9 +279,10 @@ window.onYouTubeIframeAPIReady = () => {
 };
 const api = document.createElement('script');
 api.src = 'https://www.youtube.com/iframe_api';
-api.onerror = () => { $('cover').textContent = '連不上 YouTube，請檢查網路後重新整理'; };
+api.onerror = () => { $('coverTxt').textContent = '連不上 YouTube，請檢查網路後重新整理'; };
 document.head.append(api);
-draw();
+$('cover').style.backgroundImage = `url(${thumb(songs[0], 'hqdefault')})`;
+room(songs[0]); draw();
 })();
 </script>
 </body>
