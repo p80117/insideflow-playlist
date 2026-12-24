@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Inside Flow 課堂歌單</title>
+<meta property="og:title" content="Inside Flow 課堂歌單">
+<meta property="og:description" content="上課用過的歌，全部連續播放，或挑自己喜歡的聽。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%232f5d62'/><path d='M12 9l12 7-12 7z' fill='white'/></svg>">
+<style>
+:root{--bg:#f3f6f5;--card:#fff;--ink:#1d2b2c;--mut:#566667;--line:#dbe4e2;--ac:#2f5d62;--on:#fff;--soft:#e2eeeb;--heart:#c2413b;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#121819;--card:#1b2425;--ink:#e8eeed;--mut:#a3b2b1;--line:#2f3d3e;--ac:#8cc5bd;--on:#122021;--soft:#253535;--heart:#ff8a80}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.wrap{max-width:1120px;margin:auto}
+header{padding:20px 16px 12px}
+h1{font-size:24px;line-height:1.25;margin:0;text-wrap:balance}
+header p{margin:4px 0 0;color:var(--mut);font-size:15px}
+.stage{position:sticky;top:0;z-index:2;background:var(--bg);padding-bottom:10px;border-bottom:1px solid var(--line)}
+.video{position:relative;aspect-ratio:16/9;background:#0c1112;max-height:46vh;width:100%}
+.video iframe,.video #player{position:absolute;inset:0;width:100%;height:100%;border:0}
+.cover{position:absolute;inset:0;width:100%;border:0;background:var(--ac);color:var(--on);font-size:20px;font-weight:700}
+.cover:disabled{cursor:default;opacity:.85}
+.now{padding:10px 16px 0;min-height:56px}
+.now b,.now span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.now span{color:var(--mut);font-size:14px}
+.ctl{display:flex;gap:8px;padding:8px 16px 0}
+.ctl button{flex:1;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:15px;padding:0 4px;white-space:nowrap}
+.ctl .main{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:700}
+[aria-pressed=true].tog{background:var(--soft);border-color:var(--ac);font-weight:700}
+.list{padding:14px 16px 40px}
+.tabs{display:flex;gap:8px}
+.tabs button{flex:1;min-height:44px;border:1px solid var(--line);border-radius:10px;background:none}
+.tabs [aria-pressed=true]{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:700}
+input{width:100%;min-height:44px;margin:10px 0;padding:0 14px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+ol{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+li{display:flex;align-items:stretch;border-top:1px solid var(--line)}
+li:first-child{border-top:0}
+li.on{background:var(--soft)}
+.song{flex:1;min-width:0;display:flex;gap:12px;align-items:center;text-align:left;border:0;background:none;padding:10px 4px 10px 14px}
+.song:focus-visible,.fav:focus-visible{outline-offset:-3px}
+.song div{min-width:0;overflow-wrap:anywhere}
+.song time{flex:none;width:78px;color:var(--mut);font-size:13px;font-variant-numeric:tabular-nums}
+.song b,.song span{display:block}
+.song span{font-size:14px;color:var(--mut)}
+li.bad .song{opacity:.55}
+.fav{flex:none;width:52px;border:0;background:none;font-size:22px;color:var(--mut)}
+.fav[aria-pressed=true]{color:var(--heart)}
+.empty{padding:24px 4px;color:var(--mut)}
+.tip{color:var(--mut);font-size:14px;margin:16px 0 0}
+@media(min-width:900px){
+ header{padding:32px 24px 18px} h1{font-size:32px}
+ .cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;padding:0 24px;align-items:start}
+ .stage{top:16px;border:0;padding:0}
+ .video{border-radius:12px;overflow:hidden;max-height:none}
+ .now,.ctl{padding-left:0;padding-right:0} .now b{font-size:20px}
+ .list{padding:0 0 48px}
+}
+@media(max-height:480px) and (max-width:899px){.stage{position:static}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <h1>Inside Flow 課堂歌單</h1>
+ <p id="intro">按一次播放，就會一首接一首放下去。</p>
+</header>
+<div class="cols">
+ <section class="stage" aria-label="播放器">
+  <div class="video"><div id="player"></div><button class="cover" id="cover" disabled>播放器載入中…</button></div>
+  <div class="now" aria-live="polite"><b id="nowName">還沒開始播放</b><span id="nowSub">點任一首歌，或按「全部播放」</span></div>
+  <div class="ctl">
+   <button id="prev">上一首</button>
+   <button id="toggle" class="main">播放</button>
+   <button id="next">下一首</button>
+   <button id="shuffle" class="tog" aria-pressed="false">隨機</button>
+   <button id="one" class="tog" aria-pressed="false">單曲循環</button>
+  </div>
+ </section>
+ <main class="list">
+  <div class="tabs">
+   <button id="tabAll" aria-pressed="true"></button>
+   <button id="tabFav" aria-pressed="false"></button>
+  </div>
+  <input id="q" type="search" placeholder="搜尋歌名或歌手" aria-label="搜尋歌名或歌手">
+  <ol id="list"></ol>
+  <p class="empty" id="empty" hidden></p>
+  <p class="tip">按 ♡ 把歌加進「我挑的」，再切過去就只播那些歌。挑選結果存在你自己的瀏覽器裡。手機鎖定螢幕或切到別的 App 時，YouTube 可能會暫停播放。</p>
+ </main>
+</div>
+</div>
+<script src="songs.js"></script>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const songs = window.SONGS.map((s, i) => ({...s, id: s.yt[0], n: i})).reverse(); // newest first
+const KEY = 'insideflow-picks';
+let picks = new Set();
+try { picks = new Set(JSON.parse(localStorage.getItem(KEY)) || []); } catch {}
+let tab = 'all', queue = [], cur = null, tryNo = 0, shuffle = false, one = false, player = null, ready = false, playing = false;
+const bad = new Set();
+
+const source = () => tab === 'fav' ? songs.filter(s => picks.has(s.id)) : songs;
+function mix(a) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function makeQueue(first) {
+  let q = source();
+  if (shuffle) { q = mix(q); if (first) q = [first, ...q.filter(s => s !== first)]; }
+  queue = q;
+}
+
+function draw() {
+  $('tabAll').textContent = `全部 ${songs.length} 首`;
+  $('tabFav').textContent = `我挑的 ${songs.filter(s => picks.has(s.id)).length} 首`;
+  $('tabAll').setAttribute('aria-pressed', tab === 'all');
+  $('tabFav').setAttribute('aria-pressed', tab === 'fav');
+  const v = $('q').value.trim().toLowerCase();
+  const rows = source().filter(s => (s.name + ' ' + s.artist).toLowerCase().includes(v));
+  $('list').replaceChildren(...rows.map(s => {
+    const li = document.createElement('li'); li.dataset.id = s.id;
+    const b = document.createElement('button'); b.className = 'song';
+    const t = document.createElement('time'); t.textContent = s.dates[0];
+    const d = document.createElement('div');
+    const n = document.createElement('b'); n.textContent = s.name;
+    const a = document.createElement('span'); a.textContent = s.artist;
+    d.append(n, a);
+    if (s.dates[1]) { const r = document.createElement('span'); r.textContent = `${s.dates[1]} 再上一次`; d.append(r); }
+    b.append(t, d); b.onclick = () => { makeQueue(s); play(s); };
+    const f = document.createElement('button'); f.className = 'fav';
+    const has = picks.has(s.id);
+    f.textContent = has ? '♥' : '♡'; f.setAttribute('aria-pressed', has); f.setAttribute('aria-label', `挑選 ${s.name}`);
+    f.onclick = () => {
+      picks.has(s.id) ? picks.delete(s.id) : picks.add(s.id);
+      try { localStorage.setItem(KEY, JSON.stringify([...picks])); } catch {}
+      if (cur) makeQueue(cur);
+      const y = scrollY; draw(); scrollTo(0, y);
+      document.querySelector(`li[data-id="${s.id}"] .fav`)?.focus({preventScroll: true});
+    };
+    li.append(b, f); return li;
+  }));
+  $('list').hidden = !rows.length;
+  $('empty').hidden = !!rows.length;
+  $('empty').textContent = v ? '找不到符合的歌。' : '還沒有挑歌。回到「全部」，按歌曲右邊的 ♡ 就會加進來。';
+  mark();
+}
+function mark() {
+  document.querySelectorAll('#list li').forEach(li => {
+    const on = cur && li.dataset.id === cur.id;
+    li.classList.toggle('on', !!on); li.classList.toggle('bad', bad.has(li.dataset.id));
+    on ? li.firstChild.setAttribute('aria-current', 'true') : li.firstChild.removeAttribute('aria-current');
+  });
+  $('toggle').textContent = playing ? '暫停' : '播放';
+  if (!cur) $('cover').textContent = !ready ? '播放器載入中…' : tab === 'fav' ? '▶ 播放我挑的' : '▶ 全部播放';
+}
+function play(s) {
+  if (!ready || !s) return;
+  cur = s; tryNo = 0; $('cover').hidden = true;
+  $('nowName').textContent = s.name; $('nowSub').textContent = s.artist;
+  document.title = `${s.name}｜Inside Flow 課堂歌單`;
+  player.loadVideoById(s.yt[0]); mark();
+}
+function step(dir) {
+  if (!queue.length) makeQueue(cur);
+  if (!queue.length) return;
+  let i = queue.indexOf(cur);
+  if (i < 0 && dir < 0) i = 0;
+  for (let k = 0; k < queue.length; k++) {
+    i = (i + dir + queue.length) % queue.length;
+    if (!bad.has(queue[i].id)) return play(queue[i]);
+  }
+  playing = false; $('nowSub').textContent = '這份清單的影片目前都放不出來'; mark();
+}
+function start() { makeQueue(); if (queue.length) play(queue[0]); }
+
+$('cover').onclick = start;
+$('toggle').onclick = () => { if (!ready) return; if (!cur) return start(); playing ? player.pauseVideo() : player.playVideo(); };
+$('next').onclick = () => cur ? step(1) : start();
+$('prev').onclick = () => cur ? step(-1) : start();
+$('shuffle').onclick = e => { shuffle = !shuffle; e.currentTarget.setAttribute('aria-pressed', shuffle); makeQueue(cur); };
+$('one').onclick = e => { one = !one; e.currentTarget.setAttribute('aria-pressed', one); };
+$('q').oninput = draw;
+for (const [id, t] of [['tabAll', 'all'], ['tabFav', 'fav']]) $(id).onclick = () => { tab = t; $('q').value = ''; if (cur) makeQueue(source().includes(cur) ? cur : null); draw(); };
+
+window.onYouTubeIframeAPIReady = () => {
+  player = new YT.Player('player', {
+    width: '100%', height: '100%', videoId: songs[0].yt[0],
+    playerVars: {playsinline: 1, rel: 0, origin: location.origin},
+    events: {
+      onReady: () => { ready = true; $('cover').disabled = false; mark(); },
+      onStateChange: e => {
+        if (e.data === YT.PlayerState.ENDED) { one ? (player.seekTo(0), player.playVideo()) : step(1); return; }
+        playing = e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.BUFFERING; mark();
+      },
+      onError: () => {
+        if (!cur) return;
+        if (++tryNo < cur.yt.length) return player.loadVideoById(cur.yt[tryNo]); // backup video
+        bad.add(cur.id); step(1);
+      }
+    }
+  });
+  window.__player = player;
+};
+const api = document.createElement('script');
+api.src = 'https://www.youtube.com/iframe_api';
+api.onerror = () => { $('cover').textContent = '連不上 YouTube，請檢查網路後重新整理'; };
+document.head.append(api);
+draw();
+})();
+</script>
+</body>
+</html>
