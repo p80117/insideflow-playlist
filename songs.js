@@ -56,7 +56,6 @@ window.SONGS = [
   {"name": "More Than Enough", "artist": "Sarah Reeves", "dates": ["2026-11-02"], "yt": ["MoVFVvI1Yos", "nJBz1J0rMWE"]},
   {"name": "No Matter What", "artist": "Jamie Miller", "dates": ["2026-11-09"], "yt": ["1R6417sF8YY", "nzVAsF1qPMo"]},
   {"name": "Cruel Summer", "artist": "Taylor Swift", "dates": ["2026-12-07"], "yt": ["ic8j13piAhQ"]},
-  {"name": "点描の唄", "artist": "Mrs. GREEN APPLE, 井上苑子", "dates": ["2026-12-07"], "yt": ["sL-yJIyuEaM", "ChZ8TIe6HC0"]},
   {"name": "number one girl", "artist": "ROSÉ", "dates": ["2026-12-14"], "yt": ["pZ1NdE69VTs", "qCepOLkcF_A"]},
   {"name": "Let It Go", "artist": "Demi Lovato", "dates": ["2026-12-21"], "yt": ["nraqhzMUbww"]}
 ];
