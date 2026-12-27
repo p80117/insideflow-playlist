@@ -7,6 +7,7 @@ window.SONGS = [
   {"name": "Farewell", "artist": "Han Dong Geun", "dates": ["2025-03-10"], "yt": ["6Bdu60OsmFc", "hiFWBbIWEfM"]},
   {"name": "Confidence", "artist": "DITA", "dates": ["2025-03-24"], "yt": ["Vp3FuiiaZo8"]},
   {"name": "Born For Adventure", "artist": "Tim Halperin", "dates": ["2025-04-07"], "yt": ["NnY5zCgRx1U"]},
+  {"name": "Who We Are", "artist": "Tyrone Wells", "dates": ["2025-04-14"], "yt": ["lQS4VkudTTY", "yFpfQEZ_OOo"]},
   {"name": "Monster", "artist": "Nick De La Hoyde", "dates": ["2025-05-05"], "yt": ["DUfztdcDhfs"]},
   {"name": "With You", "artist": "Dean Lewis", "dates": ["2025-05-12"], "yt": ["-kg1QHgQLj0", "dm_D7x7Q7F8"]},
   {"name": "Contagious", "artist": "Sita", "dates": ["2025-05-19"], "yt": ["MvtU_0Jug2c"]},
