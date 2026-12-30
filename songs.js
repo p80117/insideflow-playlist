@@ -1,6 +1,6 @@
 // 新增歌曲：在最後加一行。yt 填 YouTube 影片代碼，第一個放不出來時會改用後面的。
 window.SONGS = [
-  {"name": "You're Not There", "artist": "Johnny Stimson", "dates": ["2025-02-03"], "yt": ["L4STnR0wBC0", "4KO-AABP2hA"]},
+  {"name": "You're Not There", "artist": "Johnny Stimson", "dates": ["2025-02-03", "2026-12-28"], "yt": ["L4STnR0wBC0", "4KO-AABP2hA"]},
   {"name": "Soulmate", "artist": "Johnny Stimson, Jeremy Passion", "dates": ["2025-02-17", "2026-08-03"], "yt": ["eGNI3x4nQRM", "8j2JEvbl76g"]},
   {"name": "on purpose", "artist": "Ni/Co", "dates": ["2025-02-24"], "yt": ["-RjM2SZUkao", "Il3lJj3rwxk"]},
   {"name": "The Best Thing", "artist": "JJ Heller", "dates": ["2025-03-10"], "yt": ["es0eyoJLZAk", "aD9fI-h-R4c"]},
@@ -57,5 +57,6 @@ window.SONGS = [
   {"name": "No Matter What", "artist": "Jamie Miller", "dates": ["2026-11-09"], "yt": ["1R6417sF8YY", "nzVAsF1qPMo"]},
   {"name": "Cruel Summer", "artist": "Taylor Swift", "dates": ["2026-12-07"], "yt": ["ic8j13piAhQ"]},
   {"name": "number one girl", "artist": "ROSÉ", "dates": ["2026-12-14"], "yt": ["pZ1NdE69VTs", "qCepOLkcF_A"]},
-  {"name": "Let It Go", "artist": "Demi Lovato", "dates": ["2026-12-21"], "yt": ["nraqhzMUbww"]}
+  {"name": "Let It Go", "artist": "Demi Lovato", "dates": ["2026-12-21"], "yt": ["nraqhzMUbww"]},
+  {"name": "First Love", "artist": "Hikaru Utada 宇多田光", "dates": ["2026-12-28"], "yt": ["o1sUaVJUeB0", "GcpsTmDO9k0"]}
 ];
